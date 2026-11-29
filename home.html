@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为 AI 编程和团队工作流整理的 SkillHub 技能目录。">
+  <title>SkillHub · 技能，直接接入工作流</title>
+  <link rel="stylesheet" href="/assets/skillhub-home.css">
+</head>
+<body class="skillhub-home">
+  <header class="cover-header">
+    <a class="brand" href="/" aria-label="SkillHub 首页"><span class="brand-mark">✳</span><span>SkillHub</span></a>
+    <nav class="cover-nav" aria-label="主导航">
+      <a class="nav-current" href="#top">首页</a>
+      <a href="/catalog">技能目录</a>
+      <a href="#connection">接入方式</a>
+      <a class="nav-extra" href="/api">API</a>
+      <a class="nav-extra" href="/upload">上传</a>
+    </nav>
+    <a class="header-cta" href="/catalog">进入技能库 <span>↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="cover-hero">
+      <div class="cover-width hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>SKILLS FOR YOUR WORKFLOW</p>
+          <h1>把好用的技能，<br><em>带进你的工作流。</em></h1>
+          <p class="hero-description">在一个地方浏览、安装和发布技能，供 Codex、Claude Code 等工具使用。</p>
+          <div class="hero-actions">
+            <a class="primary-cta" href="/catalog">进入技能库 <span>↗</span></a>
+            <a class="secondary-cta" href="#connection">了解如何接入 <span>↓</span></a>
+          </div>
+          <p class="skill-count"><strong data-skill-count>—</strong> 个技能条目</p>
+        </div>
+
+        <div class="hero-art" aria-label="技能包示意图">
+          <div class="art-halo"></div>
+          <div class="art-orbit orbit-horizontal"></div>
+          <div class="art-orbit orbit-vertical"></div>
+          <div class="package-card">
+            <div class="package-top"><span class="package-symbol">✳</span><span class="package-label">SKILL PACKAGE</span></div>
+            <p class="package-name">A better way<br>to get things done<span>.</span></p>
+            <div class="package-rule"></div>
+            <div class="package-file"><span class="file-icon">⌘</span><span>SKILL.md</span><b>↗</b></div>
+            <div class="package-file"><span class="file-icon muted-icon">▤</span><span>references / scripts</span><b>＋</b></div>
+          </div>
+          <div class="tool-chip chip-codex"><span>⌘</span> Codex</div>
+          <div class="tool-chip chip-claude"><span>✦</span> Claude Code</div>
+          <span class="art-spark spark-top">✳</span>
+          <span class="art-spark spark-bottom">✳</span>
+        </div>
+      </div>
+      <a class="scroll-cue" href="/catalog"><span>探索技能目录</span><i></i></a>
+    </section>
+
+    <section class="skills-showcase" aria-labelledby="skills-showcase-title" data-skill-showcase hidden>
+      <div class="cover-width">
+        <div class="showcase-head">
+          <div>
+            <p class="section-kicker">SKILL INDEX</p>
+            <h2 id="skills-showcase-title">技能一览</h2>
+          </div>
+          <a class="showcase-all" href="/catalog">查看全部 <b data-skill-total>—</b> 个技能 <span>↗</span></a>
+        </div>
+        <ul class="showcase-grid" data-skill-grid></ul>
+      </div>
+    </section>
+
+    <section id="connection" class="connection-strip">
+      <div class="cover-width connection-inner">
+        <p class="connection-title">从发现到开始使用，只需几步。</p>
+        <div class="connection-steps"><span><b>01</b> 浏览技能</span><i>→</i><span><b>02</b> 查看说明</span><i>→</i><span><b>03</b> 接入工作流</span></div>
+        <div class="connection-links">
+          <a class="connection-secondary" href="/api">API 与 CLI</a>
+          <a class="connection-secondary" href="/upload">上传技能</a>
+          <a class="connection-primary" href="/catalog">开始探索 <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cover-footer"><a class="brand" href="/"><span class="brand-mark">✳</span><span>SkillHub</span></a><span>给工作流，一个更好的技能目录。</span><a href="/catalog">进入技能库 ↗</a></footer>
+  <script type="module" src="/assets/skillhub-home.js"></script>
+</body>
+</html>

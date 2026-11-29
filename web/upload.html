@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用发布令牌上传 zip 技能包，发布到 SkillHub。">
+  <title>上传技能 · SkillHub</title>
+  <link rel="stylesheet" href="/assets/skillhub-web/web.css">
+</head>
+<body class="sh-web">
+  <header class="sh-header">
+    <div class="sh-width">
+      <a class="sh-brand" href="/" aria-label="SkillHub 首页">SkillHub</a>
+      <nav class="sh-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/catalog">技能目录</a>
+        <a href="/api">API</a>
+        <a href="/upload" aria-current="page">上传</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="sh-page-head">
+      <div class="sh-width">
+        <p class="sh-eyebrow">Publish a skill</p>
+        <h1>上传技能</h1>
+        <p class="sh-lead">上传一个 zip 技能包，校验通过后立即发布。新名字的技能会以「社区」身份出现在技能目录；上传已有技能的更高版本，会替换网站上展示和安装的版本。</p>
+      </div>
+    </div>
+
+    <div class="sh-width sh-upload">
+      <div>
+        <form class="sh-card sh-form" id="upload-form" novalidate>
+          <fieldset class="sh-fieldset">
+            <legend class="sh-legend"><span>01</span>发布令牌</legend>
+            <div class="sh-field">
+              <label class="sh-label" for="token">令牌</label>
+              <div class="sh-token-row">
+                <input class="sh-input is-mono" id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="shp_…" aria-describedby="token-hint token-status" required>
+                <button class="sh-button is-quiet" type="button" id="token-toggle" aria-controls="token" aria-pressed="false">显示</button>
+                <button class="sh-button is-quiet" type="button" id="token-check">验证</button>
+              </div>
+              <p class="sh-token-status" id="token-status" role="status" aria-live="polite">尚未验证</p>
+              <p class="sh-hint" id="token-hint">令牌只保存在当前标签页（sessionStorage），关闭标签页后清除。还没有令牌？请联系管理员获取发布令牌。<button class="sh-link-button" type="button" id="token-clear" hidden>清除已保存的令牌</button></p>
+            </div>
+          </fieldset>
+
+          <fieldset class="sh-fieldset">
+            <legend class="sh-legend"><span>02</span>技能包</legend>
+            <div class="sh-field">
+              <label class="sh-drop" id="drop" for="file">
+                <input id="file" name="file" type="file" accept=".zip,application/zip" aria-describedby="file-hint" required>
+                <span class="sh-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="m8 17 4-4 4 4"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/></svg></span>
+                <span class="sh-drop-text">
+                  <strong id="file-name">选择或拖入 zip 文件</strong>
+                  <span id="file-meta">不超过 8 MiB</span>
+                </span>
+              </label>
+              <p class="sh-hint" id="file-hint">zip 根目录只能有一个以技能名命名的目录，其中的 <code>SKILL.md</code> 需要包含 <code>name</code>（等于目录名）和 <code>description</code>。</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="sh-fieldset">
+            <legend class="sh-legend"><span>03</span>发布信息<em>可选</em></legend>
+            <div class="sh-row has-hint">
+              <div class="sh-field sh-row-version">
+                <label class="sh-label" for="version">版本</label>
+                <input class="sh-input is-mono" id="version" name="version" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1.0.0" aria-describedby="version-hint">
+              </div>
+              <p class="sh-hint sh-row-hint" id="version-hint">版本格式为 <code>x.y.z</code>（每段 0–999999），必须大于当前版本且没有用过；留空时自动递增补丁号，新技能为 <code>1.0.0</code>。</p>
+              <div class="sh-field sh-row-title">
+                <label class="sh-label" for="title">标题</label>
+                <input class="sh-input" id="title" name="title" maxlength="100" autocomplete="off" placeholder="留空则沿用已有标题">
+              </div>
+            </div>
+            <div class="sh-field">
+              <label class="sh-label" for="summary">简介</label>
+              <textarea class="sh-input" id="summary" name="summary" maxlength="1000" rows="3" placeholder="留空则沿用已有简介；新技能使用 SKILL.md 的 description"></textarea>
+            </div>
+            <div class="sh-field">
+              <label class="sh-label" for="tags">标签 <em>逗号分隔，最多 12 个</em></label>
+              <input class="sh-input" id="tags" name="tags" autocomplete="off" placeholder="例如：工具, 部署" aria-describedby="tags-hint">
+              <p class="sh-hint" id="tags-hint">每个标签不超过 24 个字；留空则沿用已有标签。</p>
+            </div>
+          </fieldset>
+
+          <div class="sh-actions">
+            <button class="sh-button" type="submit" id="submit">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+              <span>发布技能</span>
+            </button>
+            <p class="sh-hint">发布后立即生效，并记录在你的令牌名下。</p>
+          </div>
+        </form>
+
+        <section class="sh-result" id="result" tabindex="-1" aria-live="polite" hidden></section>
+      </div>
+
+      <aside class="sh-aside" aria-label="上传说明">
+        <div class="sh-card">
+          <h2>压缩包结构</h2>
+          <div class="sh-tree">my-skill.zip
+└─ my-skill/
+   ├─ SKILL.md
+   ├─ references/
+   └─ scripts/</div>
+          <ul>
+            <li>技能名：小写字母、数字和连字符，最长 64 个字符</li>
+            <li>不能包含符号链接、<code>..</code> 或绝对路径</li>
+            <li>条目 ≤ 2000 个，解压后 ≤ 32 MiB</li>
+          </ul>
+        </div>
+        <div class="sh-card">
+          <h2>用命令行上传</h2>
+          <p>目录会自动打包，适合在脚本或 CI 中使用。</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>export SKILLHUB_TOKEN=shp_…
+python3 skillhub.py upload ./my-skill</code></pre></div>
+          <p><a href="/api#cli">CLI 快速开始</a> · <a href="/api#upload">上传接口说明</a></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="sh-footer">
+    <div class="sh-width"><a class="sh-brand" href="/">SkillHub</a><span>skillhub/1 · 浏览、安装和发布技能</span></div>
+  </footer>
+  <script type="module" src="/assets/skillhub-web/upload.js"></script>
+</body>
+</html>

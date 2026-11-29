@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SkillHub 协议 skillhub/1：浏览、安装和发布技能的 HTTP API 与命令行工具。">
+  <title>API 与 CLI · SkillHub</title>
+  <link rel="stylesheet" href="/assets/skillhub-web/web.css">
+</head>
+<body class="sh-web">
+  <a class="visually-hidden" href="#doc">跳到正文</a>
+  <header class="sh-header">
+    <div class="sh-width">
+      <a class="sh-brand" href="/" aria-label="SkillHub 首页">SkillHub</a>
+      <nav class="sh-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/catalog">技能目录</a>
+        <a href="/api" aria-current="page">API</a>
+        <a href="/upload">上传</a>
+      </nav>
+      <span class="sh-header-meta">protocol <b>skillhub/1</b></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="sh-page-head">
+      <div class="sh-width">
+        <p class="sh-eyebrow">SkillHub Protocol · skillhub/1</p>
+        <h1>API 与命令行</h1>
+        <p class="sh-lead">用 HTTP 或一个单文件 CLI 浏览全部技能、查看说明、下载安装包，或发布自己的技能。网站上看到的技能目录，和这里的接口返回的是同一份数据。</p>
+        <div class="sh-facts">
+          <span class="sh-fact"><span>Base URL</span><code>http://127.0.0.1:18744</code></span>
+          <a class="sh-fact" href="/api/v1"><span>发现</span><code>/api/v1</code></a>
+          <a class="sh-fact" href="/cli/skillhub.py"><span>CLI</span><code>/cli/skillhub.py</code></a>
+          <a class="sh-fact" href="/upload"><span>网页上传</span><code>/upload</code></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sh-width sh-docs">
+      <nav class="sh-toc" aria-label="本页目录">
+        <p>目录</p>
+        <ol>
+          <li><a href="#overview">概览</a></li>
+          <li><a href="#auth">认证</a></li>
+          <li><a href="#cli">CLI 快速开始</a></li>
+          <li><a href="#endpoints">接口一览</a></li>
+          <li class="is-sub"><a href="#discovery">发现与身份</a></li>
+          <li class="is-sub"><a href="#list">技能列表</a></li>
+          <li class="is-sub"><a href="#detail">技能详情</a></li>
+          <li class="is-sub"><a href="#readme">SKILL.md</a></li>
+          <li class="is-sub"><a href="#download">下载</a></li>
+          <li><a href="#upload">上传技能</a></li>
+          <li><a href="#errors">错误与限制</a></li>
+        </ol>
+      </nav>
+
+      <article class="sh-doc" id="doc">
+        <section id="overview" aria-labelledby="overview-title">
+          <h2 id="overview-title">概览</h2>
+          <p><strong>skillhub/1</strong> 是 SkillHub 的 HTTP 协议：所有接口都在 <code>/api/v1</code> 下，返回 JSON（README 和安装包除外），错误统一为 <code>{"error":{"code","message"}}</code>。</p>
+          <ul>
+            <li><strong>技能</strong>是一个以技能名命名的目录，里面至少有一个带 YAML frontmatter 的 <code>SKILL.md</code>，打成 zip 后就是<strong>安装包</strong>。</li>
+            <li>每个技能有三种来源（<code>source</code>）：<code>curated</code> 精选（管理员维护），<code>community</code> 社区（通过 API 上传，网站上带「社区」标签），<code>reference</code> 技能介绍（只有介绍页、暂无安装包）。</li>
+            <li>同一技能可以有多个版本，网站、文件浏览、安装命令和 API 默认都使用 semver 最高的版本。历史版本仍然可用：技能页的「历史版本」、文件浏览和下载链接都接受 <code>?version=x.y.z</code>，CLI 用 <code>install name@x.y.z</code>。</li>
+            <li>上传后立即发布，无需重启或审核。</li>
+          </ul>
+        </section>
+
+        <section id="auth" aria-labelledby="auth-title">
+          <h2 id="auth-title">认证</h2>
+          <p>浏览和下载的认证方式由站点维护者设置。发布需要个人的发布令牌。</p>
+          <div class="sh-table-wrap">
+            <table class="sh-table is-stack is-auth">
+              <thead><tr><th>用途</th><th>方式</th><th>请求头</th></tr></thead>
+              <tbody>
+                <tr><td>浏览 / 下载</td><td>默认免登录（启用访问密码后使用 Basic，默认用户名 <code>reader</code>）</td><td>不需要（开启密码时为 <code>Authorization: Basic …</code>，curl 加 <code>-u reader</code>）</td></tr>
+                <tr><td>浏览 / 下载</td><td>发布令牌也可以用于读取</td><td><code>Authorization: Bearer shp_…</code></td></tr>
+                <tr><td>上传</td><td>仅发布令牌</td><td><code>Authorization: Bearer shp_…</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sh-note"><strong>发布令牌</strong>以 <code>shp_</code> 开头，每位发布者一个，上传记录会写上令牌名称；可以单独吊销。请联系管理员获取发布令牌，并像密码一样保管，不要提交到仓库。</p>
+          <p>上传时未带令牌、令牌错误或已吊销，返回 <code>401</code>。使用自签名证书的实例可以通过 <code>--cacert</code> 指定 CA 证书。</p>
+        </section>
+
+        <section id="cli" aria-labelledby="cli-title">
+          <h2 id="cli-title">CLI 快速开始</h2>
+          <p><code>skillhub.py</code> 是单文件命令行工具，只依赖 Python 3.8+ 标准库。命令会按需提示输入站点密码。</p>
+          <ol class="sh-steps">
+            <li>
+              <p>下载 CLI 并列出全部技能</p>
+              <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsSL http://127.0.0.1:18744/cli/skillhub.py -o skillhub.py &amp;&amp; \
+  export SKILLHUB_URL=http://127.0.0.1:18744 &amp;&amp; \
+  python3 skillhub.py list</code></pre></div>
+            </li>
+            <li>
+              <p>查看和安装技能</p>
+              <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>python3 skillhub.py list -q my-skill
+python3 skillhub.py info my-skill
+<span class="c"># 默认装到 ~/.agent/skills/my-skill</span>
+python3 skillhub.py install my-skill
+<span class="c"># --target claude → ~/.claude/skills，--target codex → ~/.codex/skills，或 --dir 指定目录</span>
+python3 skillhub.py install my-skill --target claude
+<span class="c"># 指定版本，并覆盖已安装的目录</span>
+python3 skillhub.py install my-skill@1.0.0 --force</code></pre></div>
+              <p class="sh-code-note">安装时会校验 sha256、安全解压（拒绝路径穿越和符号链接），再原子替换目标目录；已存在时需要 <code>--force</code>。</p>
+            </li>
+            <li>
+              <p>用发布令牌上传</p>
+              <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>export SKILLHUB_TOKEN=shp_your_publisher_token
+python3 skillhub.py whoami
+<span class="c"># 目录会自动打包：跳过 .git、__pycache__、node_modules、隐藏文件和 .env、*.pem、id_rsa、.aws 等疑似密钥</span>
+<span class="c"># --dry-run 只列出将要上传的文件，不上传</span>
+python3 skillhub.py upload ./my-skill --dry-run
+python3 skillhub.py upload ./my-skill --tags 工具,demo
+python3 skillhub.py upload my-skill.zip --version 1.2.0 --title "我的技能"</code></pre></div>
+            </li>
+          </ol>
+          <div class="sh-table-wrap">
+            <table class="sh-table">
+              <thead><tr><th>配置</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>SKILLHUB_URL</code> / <code>--url</code></td><td>站点地址。CLI 默认连接本机的 18744 端口</td></tr>
+                <tr><td><code>SKILLHUB_TOKEN</code> / <code>--token</code></td><td>发布令牌；设置后上传和读取都用它</td></tr>
+                <tr><td><code>SKILLHUB_USER</code> / <code>SKILLHUB_PASSWORD</code></td><td>只在站点开启访问密码时需要（用户名默认 <code>reader</code>）；收到 401 时在终端交互输入</td></tr>
+                <tr><td><code>SKILLHUB_CA</code> / <code>--cacert</code>，<code>SKILLHUB_INSECURE=1</code> / <code>--insecure</code></td><td>自签名证书的处理方式</td></tr>
+                <tr><td><code>--json</code></td><td>输出原始 JSON，便于脚本处理</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>其他命令：<code>readme NAME [--version V]</code> 输出 SKILL.md，<code>version</code> 显示 CLI 版本。</p>
+        </section>
+
+        <section id="endpoints" aria-labelledby="endpoints-title">
+          <h2 id="endpoints-title">接口一览</h2>
+          <p>路径中的 <code>{name}</code> 是技能名（小写字母、数字和连字符）。除上传外，其他接口只接受 <code>GET</code> / <code>HEAD</code>，其余方法返回 <code>405</code>。</p>
+          <div class="sh-table-wrap">
+            <table class="sh-table is-stack is-endpoints">
+              <thead><tr><th>接口</th><th>认证</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#discovery"><code>/api/v1</code></a></span></td><td class="is-nowrap">读</td><td>协议发现：接口路径、认证方式、上传限制。<code>/.well-known/skillhub.json</code> 返回相同内容</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#discovery"><code>/api/v1/whoami</code></a></span></td><td class="is-nowrap">读</td><td>当前凭据对应的身份</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#list"><code>/api/v1/skills</code></a></span></td><td class="is-nowrap">读</td><td>全部技能，支持 <code>q</code>、<code>tag</code>、<code>source</code> 筛选</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#detail"><code>/api/v1/skills/{name}</code></a></span></td><td class="is-nowrap">读</td><td>技能详情、全部版本和 SKILL.md frontmatter</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#readme"><code>/api/v1/skills/{name}/readme</code></a></span></td><td class="is-nowrap">读</td><td>SKILL.md 原文（<code>text/markdown</code>）</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="#download"><code>/api/v1/skills/{name}/download</code></a></span></td><td class="is-nowrap">读</td><td>下载 zip 安装包</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method is-post">POST</span><a href="#upload"><code>/api/v1/skills</code></a></span></td><td class="is-nowrap">发布令牌</td><td>上传并发布新技能或新版本</td></tr>
+                <tr><td><span class="sh-endpoint"><span class="sh-method">GET</span><a href="/cli/skillhub.py"><code>/cli/skillhub.py</code></a></span></td><td class="is-nowrap">读</td><td>CLI 源码</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="discovery"><span class="sh-method">GET</span><span class="sh-path">/api/v1</span></h3>
+          <p>客户端可以先读取发现文档，确认协议版本和上传限制（单位：字节）。</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsS http://127.0.0.1:18744/api/v1</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>200 · application/json</span></div><pre><code>{
+  "protocol": "skillhub/1",
+  "name": "SkillHub",
+  "endpoints": {
+    "discovery": "/api/v1",
+    "skills": "/api/v1/skills",
+    "skill": "/api/v1/skills/{name}",
+    "readme": "/api/v1/skills/{name}/readme",
+    "download": "/api/v1/skills/{name}/download",
+    "upload": "/api/v1/skills",
+    "whoami": "/api/v1/whoami"
+  },
+  "auth": { "read": ["basic", "bearer"], "write": ["bearer"] },
+  "limits": {
+    "max_request_bytes": 9437184,
+    "max_archive_bytes": 8388608,
+    "max_entries": 2000,
+    "max_uncompressed_bytes": 33554432,
+    "max_tags": 12,
+    "max_tag_chars": 24
+  },
+  "cli": "/cli/skillhub.py",
+  "docs": "/api"
+}</code></pre></div>
+          <p><code>GET /api/v1/whoami</code> 用来检查凭据：未带凭据返回 <code>{"anonymous": true}</code>，Basic 返回 <code>{"reader": "reader"}</code>，发布令牌返回 <code>{"publisher": "&lt;令牌名称&gt;"}</code>。</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsS -H "Authorization: Bearer $SKILLHUB_TOKEN" http://127.0.0.1:18744/api/v1/whoami
+<span class="c"># {"publisher":"your-name"}</span></code></pre></div>
+
+          <h3 id="list"><span class="sh-method">GET</span><span class="sh-path">/api/v1/skills</span></h3>
+          <p>一次返回全部技能，不分页。排序：精选按标题，社区按最近更新，技能介绍排在最后。</p>
+          <div class="sh-table-wrap">
+            <table class="sh-table">
+              <thead><tr><th>参数</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>q</code></td><td>在 name、title、summary 中查找，不区分大小写</td></tr>
+                <tr><td><code>tag</code></td><td>可重复，多个标签同时满足，不区分大小写；分组名（如 <code>工作区</code>、<code>社区</code>）也可以当标签用</td></tr>
+                <tr><td><code>source</code></td><td><code>curated</code> / <code>community</code> / <code>reference</code>，其他值返回 <code>400 invalid_source</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsS "http://127.0.0.1:18744/api/v1/skills?q=my-skill"
+curl -fsS "http://127.0.0.1:18744/api/v1/skills?source=community"</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>200 · application/json</span></div><pre><code>{
+  "protocol": "skillhub/1",
+  "total": 1,
+  "skills": [
+    {
+      "name": "my-skill",
+      "title": "我的技能",
+      "summary": "用于演示 SkillHub 的本地技能。",
+      "tags": [],
+      "group": "工作区",
+      "source": "curated",
+      "version": "1.0.3",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "size": 18309,
+      "uploader": null,
+      "updated_at": "2026-11-23T18:26:49Z",
+      "urls": {
+        "page": "/skills/my-skill",
+        "files": "/skills/my-skill/files",
+        "download": "/api/v1/skills/my-skill/download",
+        "readme": "/api/v1/skills/my-skill/readme",
+        "api": "/api/v1/skills/my-skill"
+      }
+    }
+  ]
+}</code></pre></div>
+          <p>列表中的每一项（Summary）字段如下：</p>
+          <dl class="sh-fields">
+            <div><dt>name</dt><dd>技能名，也是安装目录名</dd></div>
+            <div><dt>title / summary</dt><dd>展示用的标题和简介</dd></div>
+            <div><dt>group / tags</dt><dd>分组和标签；社区技能的分组为 <code>社区</code></dd></div>
+            <div><dt>source</dt><dd><code>curated</code> / <code>community</code> / <code>reference</code></dd></div>
+            <div><dt>version · sha256 · size<small>string | null</small></dt><dd>当前对外版本、安装包的 sha256 和字节数；技能介绍（<code>reference</code>）没有安装包，三者都是 <code>null</code></dd></div>
+            <div><dt>uploader<small>string | null</small></dt><dd>当前版本的发布令牌名称；管理员维护的精选版本为 <code>null</code></dd></div>
+            <div><dt>updated_at</dt><dd>最近更新时间（ISO 8601，UTC）</dd></div>
+            <div><dt>urls</dt><dd><code>page</code> 网站页面，<code>files</code> 文件浏览，<code>download</code>、<code>readme</code>、<code>api</code> 对应接口；没有安装包时 <code>files</code> / <code>download</code> / <code>readme</code> 为 <code>null</code></dd></div>
+          </dl>
+
+          <h3 id="detail"><span class="sh-method">GET</span><span class="sh-path">/api/v1/skills/{name}</span></h3>
+          <p>返回 Summary 加上 <code>versions</code>（从新到旧）和 SKILL.md 的 <code>frontmatter</code>。<code>kind</code> 表示版本来源：<code>curated</code> 管理员维护的基础版本，<code>curated-update</code> 精选技能的上传更新，<code>community</code> 社区上传，<code>reference-package</code> 为技能介绍补充的安装包。管理员撤回的版本不会出现在 <code>versions</code> 里。未知技能返回 <code>404</code>。下面以虚构的社区技能 <code>my-skill</code> 为例：</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsS http://127.0.0.1:18744/api/v1/skills/my-skill</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>200 · application/json（示例，节选）</span></div><pre><code>{
+  "name": "my-skill",
+  "title": "我的技能",
+  "source": "community",
+  "version": "1.0.1",
+  "uploader": "your-name",
+  <span class="c">// … 其余 Summary 字段 …</span>
+  "versions": [
+    {
+      "version": "1.0.1",
+      "sha256": "…",
+      "size": 1534,
+      "uploader": "your-name",
+      "uploaded_at": "2026-11-26T08:00:00Z",
+      "kind": "community"
+    },
+    {
+      "version": "1.0.0",
+      "sha256": "…",
+      "size": 1490,
+      "uploader": "your-name",
+      "uploaded_at": "2026-11-26T06:00:00Z",
+      "kind": "community"
+    }
+  ],
+  "frontmatter": {
+    "name": "my-skill",
+    "description": "一句话说明这个技能做什么、什么时候用。"
+  }
+}</code></pre></div>
+          <p>精选技能的基础版本 <code>kind</code> 为 <code>curated</code>，<code>uploader</code> 和 <code>uploaded_at</code> 为 <code>null</code>。</p>
+
+          <h3 id="readme"><span class="sh-method">GET</span><span class="sh-path">/api/v1/skills/{name}/readme</span></h3>
+          <p>返回 SKILL.md 原文，<code>Content-Type: text/markdown; charset=utf-8</code>。加 <code>?version=x.y.z</code> 读取历史版本；版本号格式不对返回 <code>400 invalid_version</code>，版本不存在返回 <code>404 version_not_found</code>（下载接口相同）。</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsS http://127.0.0.1:18744/api/v1/skills/my-skill/readme</code></pre></div>
+
+          <h3 id="download"><span class="sh-method">GET</span><span class="sh-path">/api/v1/skills/{name}/download</span></h3>
+          <p>返回 zip 安装包，文件名为 <code>&lt;name&gt;-&lt;version&gt;.zip</code>。默认是当前版本，<code>?version=x.y.z</code> 可下载任一历史版本；只有下载当前版本时才计入网站上的下载次数。响应头带有校验信息：</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>curl -fsSL -OJ http://127.0.0.1:18744/api/v1/skills/my-skill/download
+<span class="c"># 校验：结果应与 X-Skill-Sha256 和详情接口里的 sha256 一致</span>
+shasum -a 256 my-skill-1.0.3.zip
+mkdir -p ~/.agent/skills &amp;&amp; unzip -o my-skill-1.0.3.zip -d ~/.agent/skills</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>响应头</span></div><pre><code>HTTP/1.1 200 OK
+content-type: application/zip
+content-disposition: attachment; filename="my-skill-1.0.3.zip"
+x-skill-name: my-skill
+x-skill-version: 1.0.3
+x-skill-sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef</code></pre></div>
+        </section>
+
+        <section id="upload" aria-labelledby="upload-title">
+          <h2 id="upload-title">上传技能</h2>
+          <p><span class="sh-method is-post">POST</span> <code>/api/v1/skills</code>，<code>multipart/form-data</code>，需要发布令牌。也可以直接用<a href="/upload">网页上传</a>或 CLI 的 <code>upload</code> 命令。</p>
+          <div class="sh-table-wrap">
+            <table class="sh-table">
+              <thead><tr><th>字段</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><code>file</code> <em>必填</em></td><td>zip 安装包，见下方的打包要求</td></tr>
+                <tr><td><code>version</code></td><td><code>x.y.z</code>，每段为 0–999999 的整数，必须大于当前版本，且不能是用过的版本号（包括已撤回的）；留空时在当前版本上递增补丁号，新技能为 <code>1.0.0</code></td></tr>
+                <tr><td><code>title</code></td><td>标题（≤ 100 字）；留空时沿用已有标题，新技能用技能名</td></tr>
+                <tr><td><code>summary</code></td><td>简介（≤ 1000 字）；留空时沿用已有简介，新技能用 frontmatter 的 <code>description</code></td></tr>
+                <tr><td><code>tags</code></td><td>逗号分隔或 JSON 数组，最多 12 个，每个 ≤ 24 字；留空时沿用已有标签</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>打包要求</strong>：zip 根目录下只有一个以技能名命名的目录，里面有 <code>SKILL.md</code>，其 frontmatter 的 <code>name</code> 等于目录名、<code>description</code> 不为空。技能名只能用小写字母、数字和连字符，以字母或数字开头，最长 64 个字符。</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>my-skill/SKILL.md</span></div><pre><code>---
+name: my-skill
+description: 一句话说明这个技能做什么、什么时候用。
+---
+
+# my-skill
+…</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>shell</span></div><pre><code>zip -r my-skill.zip my-skill -x '*/.git/*' '*/__pycache__/*' '*.DS_Store'
+curl -sS -H "Authorization: Bearer $SKILLHUB_TOKEN" \
+  -F file=@my-skill.zip -F version=1.0.0 -F "tags=工具,demo" \
+  http://127.0.0.1:18744/api/v1/skills</code></pre></div>
+          <div class="sh-code"><div class="sh-code-bar"><span>201 · application/json</span></div><pre><code data-upload-example>{
+  "skill": {
+    "name": "my-skill",
+    "title": "my-skill",
+    "summary": "一句话说明这个技能做什么、什么时候用。",
+    "tags": ["工具", "demo"],
+    "group": "社区",
+    "source": "community",
+    "version": "1.0.0",
+    "sha256": "…",
+    "size": 412,
+    "uploader": "your-name",
+    "updated_at": "2026-11-26T06:00:00Z",
+    "urls": {
+      "page": "/skills/my-skill",
+      "files": "/skills/my-skill/files",
+      "download": "/api/v1/skills/my-skill/download",
+      "readme": "/api/v1/skills/my-skill/readme",
+      "api": "/api/v1/skills/my-skill"
+    }
+  },
+  "release": {
+    "name": "my-skill",
+    "version": "1.0.0",
+    "sha256": "…",
+    "size": 412,
+    "uploader": "your-name",
+    "uploaded_at": "2026-11-26T06:00:00Z",
+    "title": "my-skill",
+    "summary": "一句话说明这个技能做什么、什么时候用。",
+    "tags": ["工具", "demo"],
+    "kind": "community"
+  }
+}</code></pre></div>
+          <ul>
+            <li>上传后立即发布：网站目录、技能页、文件浏览、安装命令和 API 都切换到新版本。</li>
+            <li>上传精选技能的新版本时 <code>source</code> 仍为 <code>curated</code>，版本的 <code>kind</code> 为 <code>curated-update</code>；新名字的技能为 <code>community</code>，网站上带「社区」标签。</li>
+            <li>已合并到其他技能的旧名字不能上传；同一技能不能重复上传内容完全相同的包。</li>
+            <li>服务器校验后会把安装包<strong>重新打包</strong>成规范的 zip（只保留普通文件和目录，Deflate 压缩，文件权限统一为 644，可执行文件为 755）。下载、安装和文件浏览用的都是这个包，<code>sha256</code> 和 <code>size</code> 以响应为准，和本地 zip 的值不同。</li>
+            <li>有问题的版本可以请管理员<strong>撤回</strong>（yank）：撤回后不再展示，也不能下载，技能回到上一个版本；撤回的版本号和安装包都不能再发布。</li>
+          </ul>
+        </section>
+
+        <section id="errors" aria-labelledby="errors-title">
+          <h2 id="errors-title">错误与限制</h2>
+          <p>错误响应统一为下面的格式，<code>message</code> 是可以直接展示给用户的中文说明：</p>
+          <div class="sh-code"><div class="sh-code-bar"><span>409 · application/json</span></div><pre><code>{"error":{"code":"version_conflict","message":"版本 1.0.0 必须大于当前版本 1.0.1"}}</code></pre></div>
+          <div class="sh-table-wrap">
+            <table class="sh-table is-stack is-errors">
+              <thead><tr><th>状态码</th><th>场景</th><th>code</th></tr></thead>
+              <tbody>
+                <tr><td>400</td><td>表单不是 multipart、缺少 file、版本号或标签格式不对</td><td><code>invalid_content_type</code> <code>missing_file</code> <code>invalid_version</code> <code>invalid_tags</code> <code>invalid_field</code> <code>invalid_source</code></td></tr>
+                <tr><td>401</td><td>未认证、密码或令牌错误、令牌已吊销，或用 Basic 上传</td><td><code>unauthorized</code></td></tr>
+                <tr><td>404</td><td>技能或版本不存在、技能介绍没有安装包、旧名字已合并</td><td><code>skill_not_found</code> <code>version_not_found</code> <code>no_package</code> <code>merged_skill</code></td></tr>
+                <tr><td>405</td><td>不支持的请求方法</td><td><code>method_not_allowed</code></td></tr>
+                <tr><td>409</td><td>版本不大于当前版本或已用过、自动递增的版本超出范围、相同的包已发布过、包已被撤回、名字已合并</td><td><code>version_conflict</code> <code>version_overflow</code> <code>duplicate_package</code> <code>withdrawn_package</code> <code>merged_skill</code></td></tr>
+                <tr><td>413</td><td>请求体超过 9 MiB，或 zip 超过 8 MiB</td><td><code>request_too_large</code> <code>archive_too_large</code></td></tr>
+                <tr><td>422</td><td>安装包内容不符合打包要求</td><td><code>invalid_zip</code> <code>invalid_layout</code> <code>invalid_name</code> <code>missing_skill_md</code> <code>invalid_frontmatter</code> <code>frontmatter_name_mismatch</code> <code>missing_description</code> <code>invalid_path</code> <code>symlink_entry</code> <code>duplicate_entry</code> <code>too_many_entries</code> <code>too_large_uncompressed</code> <code>unsupported_compression</code> <code>encrypted_entry</code> <code>invalid_entry</code> <code>invalid_description</code></td></tr>
+                <tr><td>503</td><td>发布记录或安装包暂时无法读取</td><td><code>registry_unavailable</code> <code>package_unreadable</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>安装包限制</strong>：zip ≤ 8 MiB，条目 ≤ 2000 个，解压后 ≤ 32 MiB；只支持 Stored / Deflate 压缩；不能包含绝对路径、<code>..</code>、反斜杠、控制字符、符号链接、加密条目或重复条目（只有大小写或 Unicode 形式不同的同名文件也算重复）；每个条目声明的大小和 CRC 必须与实际内容一致。SKILL.md 的 <code>description</code> 不能含控制字符。网站的文件浏览只展示较小的包（≤ 320 个条目、单个文件 ≤ 1 MiB、解压后共 ≤ 4 MiB），更大的包仍可正常下载和安装。</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="sh-footer">
+    <div class="sh-width"><a class="sh-brand" href="/">SkillHub</a><span>skillhub/1 · 浏览、安装和发布技能</span></div>
+  </footer>
+  <script type="module" src="/assets/skillhub-web/docs.js"></script>
+</body>
+</html>

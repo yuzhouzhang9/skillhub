@@ -1,0 +1,715 @@
+/* SkillHub SPA (catalog / skill detail / user pages) theme overrides. Loaded after repository.css via /assets/skill-repository.css.
+   Scope: only the React shell (body without .repository / .skillhub-home, and #root which only the SPA has). */
+
+/* ---------- 1. Tokens ---------- */
+body:not(.repository):not(.skillhub-home) {
+  --sh-ink: #191a19;
+  --sh-ink-2: #3d413c;
+  --sh-muted: #676b63;
+  --sh-line: #e1e2dc;
+  --sh-line-strong: #cfd3c7;
+  --sh-paper: #fbfbf8;
+  --sh-surface: #ffffff;
+  --sh-surface-2: #f4f5ef;
+  --sh-soft: #edf2e7;
+  --sh-green: #335e4a;
+  --sh-green-hover: #254a38;
+  --sh-green-solid: #335e4a;
+  --sh-on-green: #ffffff;
+  --sh-lime: #d7ec8e;
+  --sh-code-bg: #1f2621;
+  --sh-code-ink: #dfe7dc;
+  --sh-shadow: 0 1px 2px #1a1f1a0a, 0 8px 24px -12px #1a1f1a1f;
+  --sh-shadow-hover: 0 1px 2px #1a1f1a0f, 0 14px 30px -14px #1a1f1a33;
+  --sh-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --sh-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* shadcn tokens: the bundle reads them as hsl(var(--x)), so they must be HSL triplets. */
+  --background: 60 27% 97.8%;
+  --foreground: 120 2% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 120 2% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 120 2% 10%;
+  --primary: 152 30% 28.4%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 87 30% 92.7%;
+  --secondary-foreground: 152 30% 24%;
+  --muted: 70 23% 94.9%;
+  --muted-foreground: 90 4% 40.5%;
+  --accent: 87 30% 92.7%;
+  --accent-foreground: 152 30% 24%;
+  --ring: 152 30% 28.4%;
+
+  margin: 0;
+  background: var(--sh-paper);
+  color: var(--sh-ink);
+  font-family: var(--sh-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark body:not(.repository):not(.skillhub-home) {
+  --sh-ink: #eef1ec;
+  --sh-ink-2: #d3d8cf;
+  --sh-muted: #a3aa9f;
+  --sh-line: #2e342f;
+  --sh-line-strong: #3b433c;
+  --sh-paper: #121513;
+  --sh-surface: #1a1e1b;
+  --sh-surface-2: #212622;
+  --sh-soft: #26302a;
+  --sh-green: #8fc5a3;
+  --sh-green-hover: #a9d6b9;
+  --sh-green-solid: #3f7a5e;
+  --sh-on-green: #ffffff;
+  --sh-code-bg: #0e110f;
+  --sh-code-ink: #dfe7dc;
+  --sh-shadow: 0 1px 2px #0000004d, 0 10px 28px -14px #00000099;
+  --sh-shadow-hover: 0 1px 2px #00000066, 0 16px 34px -14px #000000b3;
+
+  --background: 140 8% 7.6%;
+  --foreground: 96 15% 93.5%;
+  --card: 135 7% 11%;
+  --card-foreground: 96 15% 93.5%;
+  --popover: 135 7% 11%;
+  --popover-foreground: 96 15% 93.5%;
+  --primary: 142 32% 66.7%;
+  --primary-foreground: 140 8% 7.6%;
+  --secondary: 140 12% 17%;
+  --secondary-foreground: 142 32% 72%;
+  --muted: 132 7% 13.9%;
+  --muted-foreground: 98 6% 64.5%;
+  --accent: 140 12% 17%;
+  --accent-foreground: 96 15% 93.5%;
+  --ring: 142 32% 66.7%;
+}
+
+/* ---------- 2. Base ---------- */
+#root > div.min-h-screen { background: var(--sh-paper); }
+#root ::selection { background: #d7ec8e99; color: inherit; }
+#root :is(a, button, input, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--sh-green);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+#root .text-muted-foreground { color: var(--sh-muted); }
+#root .text-blue-600 { color: var(--sh-green); }
+#root .border-b, #root .border { border-color: var(--sh-line); }
+
+/* ---------- 3. Header ---------- */
+#root header.sticky {
+  border-bottom: 1px solid var(--sh-line);
+  background: color-mix(in srgb, var(--sh-paper) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+#root header.sticky > div { height: 64px; gap: 16px; }
+#root header > div > a[href="/"] {
+  gap: 9px;
+  color: var(--sh-ink);
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+#root header > div > a[href="/"]::before {
+  content: "✳";
+  display: grid;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--sh-green-solid);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* Injected nav (repository-entry.js) */
+#root .sh-spa-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--sh-line);
+}
+#root .sh-spa-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--sh-muted);
+  font-size: 13px;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: color .16s ease, background-color .16s ease;
+}
+#root .sh-spa-nav a:hover { color: var(--sh-ink); background: var(--sh-surface-2); }
+#root .sh-spa-nav a.is-current { color: var(--sh-ink); font-weight: 650; }
+#root .sh-spa-nav a.is-current::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: var(--sh-green);
+}
+
+/* Theme toggle + language switch */
+#root header > div > div.flex > button,
+#root header > div > div.flex > div > button {
+  height: 34px;
+  border-radius: 8px;
+  color: var(--sh-ink-2);
+}
+#root header > div > div.flex > button:hover,
+#root header > div > div.flex > div > button:hover { background: var(--sh-surface-2); color: var(--sh-ink); }
+#root header > div > div.flex > div.relative { margin-inline: 6px 0; }
+#root header > div > div.flex > div > button { padding-inline: 10px; font-size: 13px; }
+/* Language popover */
+#root header div.relative > div:not(:empty) {
+  border: 1px solid var(--sh-line);
+  border-radius: 10px;
+  background: var(--sh-surface);
+  box-shadow: var(--sh-shadow);
+}
+
+/* ---------- 4. Catalog ---------- */
+#root main { padding-top: 32px; padding-bottom: 64px; }
+
+/* Search */
+#root main form { margin-bottom: 20px; }
+#root input[name="q"] {
+  height: 46px;
+  padding-left: 44px;
+  border: 1px solid var(--sh-line-strong);
+  border-radius: 12px;
+  background: var(--sh-surface);
+  color: var(--sh-ink);
+  font-size: 15px;
+  box-shadow: 0 1px 2px #1a1f1a0a;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+#root input[name="q"]::placeholder { color: var(--sh-muted); }
+#root input[name="q"]:hover { border-color: color-mix(in srgb, var(--sh-green) 45%, var(--sh-line-strong)); }
+#root input[name="q"]:focus,
+#root input[name="q"]:focus-visible {
+  outline: none;
+  border-color: var(--sh-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-green) 22%, transparent);
+}
+#root main form svg.lucide-search { left: 16px; width: 17px; height: 17px; color: var(--sh-muted); }
+
+/* Sort tabs */
+#root main form + div.flex {
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--sh-line);
+}
+#root main form + div.flex > button {
+  margin-bottom: -1px;
+  padding: 8px 12px 10px;
+  border-bottom-width: 2px;
+  border-radius: 8px 8px 0 0;
+  color: var(--sh-muted);
+  font-size: 14px;
+  font-weight: 560;
+}
+#root main form + div.flex > button:hover { color: var(--sh-ink); background: var(--sh-surface-2); }
+#root main form + div.flex > button.border-foreground {
+  border-color: var(--sh-green);
+  color: var(--sh-ink);
+  font-weight: 650;
+}
+#root main form + div.flex > button.border-foreground > span {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--sh-soft);
+  color: var(--sh-green);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Tag wall: soft pills, clamped to two rows until expanded (toggle injected by repository-entry.js) */
+#root main form + div + div.flex-wrap {
+  --sh-chip-h: 28px;
+  --sh-chip-gap: 6px;
+  --sh-ring-room: 4px; /* keeps the 2px+2px focus ring inside the clamp's overflow box */
+  gap: var(--sh-chip-gap);
+  margin: calc(-1 * var(--sh-ring-room)) calc(-1 * var(--sh-ring-room)) calc(8px - var(--sh-ring-room));
+  padding: var(--sh-ring-room);
+}
+#root main form + div + div.flex-wrap[data-sh-clamp="collapsed"] {
+  max-height: calc(var(--sh-chip-h) * 2 + var(--sh-chip-gap) + 2 * var(--sh-ring-room));
+  overflow: hidden;
+}
+#root main form + div + div.flex-wrap > div {
+  height: var(--sh-chip-h);
+  padding: 0 11px;
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  background: var(--sh-surface);
+  color: var(--sh-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: none;
+  user-select: none;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+#root main form + div + div.flex-wrap > div:hover {
+  border-color: var(--sh-line-strong);
+  background: var(--sh-surface-2);
+  color: var(--sh-ink);
+}
+#root main form + div + div.flex-wrap > div.bg-primary {
+  border-color: var(--sh-green-solid);
+  background: var(--sh-green-solid);
+  color: #fff;
+  font-weight: 620;
+}
+#root main form + div + div.flex-wrap > div:focus-visible { outline: 2px solid var(--sh-green); outline-offset: 2px; }
+
+#root .sh-tag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin: 0 0 18px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sh-green);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#root .sh-tag-toggle:hover { background: var(--sh-soft); }
+#root .sh-tag-toggle svg { width: 15px; height: 15px; transition: transform .2s ease; }
+#root .sh-tag-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+#root .sh-tag-toggle[hidden] { display: none; }
+#root .sh-tag-toggle-badge {
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sh-soft);
+  color: var(--sh-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+#root .sh-tag-toggle-badge[hidden] { display: none; }
+#root .sh-tag-toggle:hover .sh-tag-toggle-badge { background: var(--sh-surface); }
+#root .sh-tag-toggle + div.space-y-2,
+#root main form + div + div.flex-wrap:not([data-sh-clamp]) + div.space-y-2 { margin-top: 0; }
+
+/* Skill list rows */
+#root main div.space-y-2 > div.grid.border-b {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem !important;
+  gap: 16px;
+  padding: 6px 18px 8px;
+  border: 0;
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+#root main div.space-y-2 > a.grid {
+  position: relative;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem !important;
+  gap: 16px;
+  padding: 13px 18px;
+  border: 1px solid var(--sh-line);
+  border-radius: 14px;
+  background: var(--sh-surface);
+  color: var(--sh-ink);
+  box-shadow: 0 1px 2px #1a1f1a08;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+#root main div.space-y-2 > a.grid:hover {
+  border-color: var(--sh-line-strong);
+  background: color-mix(in srgb, var(--sh-soft) 45%, var(--sh-surface));
+  box-shadow: var(--sh-shadow-hover);
+  transform: translateY(-1px);
+}
+#root main div.space-y-2 > a.grid > span:first-child {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#root main div.space-y-2 > a.grid > div.min-w-0 > div.font-medium {
+  color: var(--sh-ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1.4;
+}
+#root main div.space-y-2 > a.grid:hover > div.min-w-0 > div.font-medium { color: var(--sh-green); }
+#root main div.space-y-2 > a.grid > div.min-w-0 > div.text-xs {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--sh-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: normal;
+}
+#root main div.space-y-2 > a.grid > span:last-child {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 3rem;
+  height: 26px;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--sh-surface-2);
+  color: var(--sh-ink-2);
+  font-family: var(--sh-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#root main div.space-y-2 > a.grid > span:last-child::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  background: currentColor;
+  opacity: .7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 11l6 6 6-6M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 11l6 6 6-6M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#root main div.space-y-2 > a.grid:focus-visible { outline-offset: 3px; }
+
+/* ---------- 5. Skill detail ---------- */
+#root main > div > div.mb-4:first-child { margin-bottom: 18px; }
+#root main > div > div.mb-4:first-child > a[href="/"] {
+  display: inline-flex;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  margin-left: -6px;
+  border-radius: 8px;
+  color: var(--sh-muted);
+  font-size: 13px;
+}
+#root main > div > div.mb-4:first-child > a[href="/"]:hover { color: var(--sh-ink); background: var(--sh-surface-2); }
+#root main > div > h1 {
+  display: inline-block;
+  margin: 0 16px 22px 0;
+  color: var(--sh-ink);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 720;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+#root main > div > a.skill-files-link {
+  min-height: 34px;
+  margin: 0 0 22px;
+  padding: 0 13px 0 11px;
+  border: 1px solid var(--sh-line-strong);
+  border-radius: 8px;
+  background: var(--sh-surface);
+  color: var(--sh-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: middle;
+  box-shadow: 0 1px 2px #1a1f1a0a;
+  transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+}
+#root main > div > a.skill-files-link svg { color: var(--sh-green); }
+#root main > div > a.skill-files-link:hover {
+  border-color: var(--sh-green);
+  background: var(--sh-soft);
+  color: var(--sh-green);
+}
+#root main > div > div.grid.grid-cols-12 { gap: 24px; align-items: start; }
+
+/* Cards */
+#root main div.grid-cols-12 .rounded-xl.border {
+  border-color: var(--sh-line);
+  border-radius: 14px;
+  background: var(--sh-surface);
+  color: var(--sh-ink);
+  box-shadow: var(--sh-shadow);
+}
+#root main div.col-span-9 > .rounded-xl > div.p-6 { padding: 32px 36px 36px; }
+
+/* Front matter */
+#root main div.col-span-9 > .rounded-xl > div > pre:first-child {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 30px 16px 14px;
+  border: 1px solid var(--sh-line);
+  border-radius: 10px;
+  background: var(--sh-surface-2);
+  color: var(--sh-ink-2);
+  font-family: var(--sh-mono);
+  font-size: 12px;
+  line-height: 1.7;
+}
+#root main div.col-span-9 > .rounded-xl > div > pre:first-child::before {
+  content: "FRONT MATTER";
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  color: var(--sh-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+/* Markdown */
+#root .md-content { color: var(--sh-ink-2); font-size: 15px; line-height: 1.75; }
+#root .md-content > :first-child { margin-top: 0; }
+#root .md-content :is(h1, h2, h3, h4) { color: var(--sh-ink); letter-spacing: -.02em; line-height: 1.35; }
+#root .md-content h1 { margin: 0 0 14px; font-size: 24px; font-weight: 720; }
+#root .md-content h2 {
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--sh-line);
+  font-size: 20px;
+  font-weight: 690;
+}
+#root .md-content h3 { margin: 26px 0 10px; font-size: 16.5px; font-weight: 670; }
+#root .md-content h4 { margin: 20px 0 8px; font-size: 15px; font-weight: 650; }
+#root .md-content p { margin-bottom: 14px; line-height: 1.75; }
+#root .md-content strong { color: var(--sh-ink); font-weight: 650; }
+#root .md-content :is(ul, ol) { margin-bottom: 16px; padding-left: 22px; }
+#root .md-content li { margin-bottom: 6px; padding-left: 2px; }
+#root .md-content li::marker { color: color-mix(in srgb, var(--sh-green) 70%, var(--sh-muted)); }
+#root .md-content a {
+  color: var(--sh-green);
+  font-weight: 550;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--sh-green) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+#root .md-content a:hover { text-decoration-color: currentColor; }
+#root .md-content blockquote {
+  margin: 0 0 16px;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--sh-line-strong);
+  color: var(--sh-muted);
+}
+#root .md-content hr { margin: 28px 0; border-color: var(--sh-line); }
+
+/* Inline code */
+#root .md-content code:not(.block) {
+  padding: 1px 6px;
+  border: 1px solid var(--sh-line);
+  border-radius: 6px;
+  background: var(--sh-surface-2);
+  color: var(--sh-ink);
+  font-family: var(--sh-mono);
+  font-size: .86em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+#root .md-content a code:not(.block) { color: inherit; }
+
+/* Code blocks */
+#root .md-content pre { margin: 4px 0 18px; }
+#root .md-content pre > code.block {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #2c362f;
+  border-radius: 12px;
+  background: var(--sh-code-bg);
+  color: var(--sh-code-ink);
+  font-family: var(--sh-mono);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Tables */
+#root .md-content div.overflow-x-auto {
+  margin-bottom: 18px;
+  border: 1px solid var(--sh-line);
+  border-radius: 12px;
+}
+#root .md-content table { border: 0; font-size: 14px; }
+#root .md-content thead { background: var(--sh-surface-2); }
+#root .md-content tr { border-color: var(--sh-line); }
+#root .md-content tbody tr:last-child { border-bottom: 0; }
+#root .md-content th {
+  padding: 10px 14px;
+  color: var(--sh-muted);
+  font-size: 12.5px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+#root .md-content td { padding: 11px 14px; vertical-align: top; line-height: 1.6; }
+#root .md-content tbody tr:hover { background: color-mix(in srgb, var(--sh-surface-2) 60%, transparent); }
+#root .md-content img { max-width: 100%; border-radius: 10px; }
+
+/* Sidebar */
+#root main div.col-span-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 16px; }
+#root main div.col-span-3 > .rounded-xl > div { padding: 20px; }
+#root main div.col-span-3 > .rounded-xl > div.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sh-line);
+}
+/* Section labels: 安装命令 / 基本信息 / 历史版本 */
+#root main div.col-span-3 > .rounded-xl > div > div > div.text-sm.text-muted-foreground:first-child,
+#root main div.col-span-3 > .rounded-xl > div.p-4:not(.space-y-3) > div.text-sm.text-muted-foreground:first-child {
+  margin-bottom: 12px;
+  color: var(--sh-ink);
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: .01em;
+}
+#root main div.col-span-3 span.text-xs.text-muted-foreground {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+/* Install commands */
+#root main div.col-span-3 div.bg-muted.font-mono {
+  padding: 10px 12px;
+  border: 1px solid var(--sh-line);
+  border-radius: 10px;
+  background: var(--sh-surface-2);
+  color: var(--sh-ink-2);
+  font-family: var(--sh-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+#root main div.col-span-3 div.space-y-2 > div + div { margin-top: 14px; }
+/* Icon buttons (copy / download) */
+#root main div.col-span-3 button.h-6.w-6,
+#root main div.col-span-3 button.h-7.w-7 {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--sh-muted);
+}
+#root main div.col-span-3 button.h-6.w-6:hover,
+#root main div.col-span-3 button.h-7.w-7:hover { background: var(--sh-soft); color: var(--sh-green); }
+#root main div.col-span-3 button svg.h-3 { width: 14px; height: 14px; }
+/* Basic info */
+#root main div.col-span-3 div.text-sm.mt-1,
+#root main div.col-span-3 div.text-sm:not([class*=" "]) { color: var(--sh-ink-2); font-size: 13px; line-height: 1.9; }
+#root main div.col-span-3 a.text-blue-600 { color: var(--sh-green); font-weight: 600; }
+#root main div.col-span-3 div.flex-wrap { gap: 6px; margin-top: 10px; }
+#root main div.col-span-3 div.flex-wrap > div.bg-secondary {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--sh-green) 16%, transparent);
+  border-radius: 999px;
+  background: var(--sh-soft);
+  color: var(--sh-green);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+/* Version history */
+#root main div.col-span-3 div.space-y-1 > button {
+  padding: 10px 10px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+#root main div.col-span-3 div.space-y-1 > button:hover { background: var(--sh-surface-2); }
+#root main div.col-span-3 div.space-y-1 > button[class*="bg-primary/10"] {
+  border-color: color-mix(in srgb, var(--sh-green) 22%, transparent);
+  background: var(--sh-soft);
+}
+#root main div.col-span-3 div.space-y-1 > button span.text-blue-600 {
+  color: var(--sh-green);
+  font-family: var(--sh-mono);
+  font-size: 13px;
+  font-weight: 650;
+}
+#root main div.col-span-3 div.space-y-1 > button div.text-foreground {
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sh-green-solid);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 650;
+  vertical-align: 1px;
+}
+#root main div.col-span-3 div.space-y-1 > button div.text-xs { margin-top: 3px; font-family: var(--sh-mono); font-size: 11px; }
+
+/* ---------- 6. Login card (/my) & generic controls ---------- */
+#root main .rounded-xl.border.w-96 {
+  border-color: var(--sh-line);
+  border-radius: 14px;
+  background: var(--sh-surface);
+  box-shadow: var(--sh-shadow);
+}
+#root main input.border-input {
+  border-color: var(--sh-line-strong);
+  border-radius: 8px;
+  background: var(--sh-surface);
+}
+#root main input.border-input:focus-visible { outline: none; border-color: var(--sh-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-green) 22%, transparent); }
+#root main button.bg-primary { border-radius: 8px; background: var(--sh-green-solid); color: #fff; }
+#root main button.bg-primary:hover { background: var(--sh-green-hover); }
+html.dark #root main button.bg-primary:hover { background: #4a8a6b; }
+
+/* ---------- 7. Responsive ---------- */
+@media (max-width: 900px) {
+  #root main > div > div.grid.grid-cols-12 { grid-template-columns: minmax(0, 1fr); }
+  #root main > div > div.grid.grid-cols-12 > :is(.col-span-9, .col-span-3) { grid-column: 1 / -1; min-width: 0; }
+  #root main div.col-span-9 > .rounded-xl > div.p-6 { padding: 24px; }
+}
+@media (max-width: 640px) {
+  #root header.sticky > div { height: 58px; gap: 8px; }
+  #root header > div > a[href="/"] { font-size: 16.5px; gap: 8px; }
+  #root header > div > a[href="/"]::before { flex-basis: 25px; width: 25px; height: 25px; font-size: 15px; }
+  #root .sh-spa-nav { gap: 0; margin-left: 4px; padding-left: 8px; }
+  #root .sh-spa-nav a { padding: 0 7px; font-size: 12.5px; }
+  #root .sh-spa-nav a[href="/"] { display: none; }
+  #root .sh-spa-nav a.is-current::after { display: none; }
+  #root header > div > div.flex > div.relative { margin-inline: 2px 0; }
+  #root header > div > div.flex > div > button { padding-inline: 6px; font-size: 12.5px; }
+
+  #root main { padding-top: 20px; }
+  #root main form + div.flex > button { padding-inline: 9px; font-size: 13.5px; }
+  #root main div.space-y-2 > div.grid.border-b,
+  #root main div.space-y-2 > a.grid { grid-template-columns: 1.6rem minmax(0, 1fr) auto !important; gap: 10px; }
+  #root main div.space-y-2 > div.grid.border-b { padding-inline: 14px; }
+  #root main div.space-y-2 > a.grid { padding: 14px; align-items: start; }
+  #root main div.space-y-2 > a.grid > span:first-child { padding-top: 2px; }
+  #root main div.space-y-2 > a.grid > span:last-child { min-width: 0; height: 22px; padding: 0 8px; font-size: 11px; }
+
+  #root main > div > h1 { display: block; margin: 0 0 12px; }
+  #root main > div > a.skill-files-link { margin-bottom: 18px; }
+  #root main div.col-span-9 > .rounded-xl > div.p-6 { padding: 20px 18px 24px; }
+  #root .md-content { font-size: 14.5px; }
+  #root .md-content h2 { margin-top: 28px; padding-top: 18px; font-size: 18.5px; }
+  #root .md-content pre > code.block { padding: 14px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after { transition: none !important; }
+  #root main div.space-y-2 > a.grid:hover { transform: none; }
+}
+
+/* Four nav links (首页 hidden) next to the theme + language switches on phones. */
+@media (max-width: 430px) {
+  #root .sh-spa-nav { margin-left: 0; padding-left: 5px; }
+  #root .sh-spa-nav a { padding: 0 5px; }
+}
+@media (max-width: 370px) {
+  #root .sh-spa-nav { padding-left: 3px; }
+  #root .sh-spa-nav a { padding: 0 4px; }
+}
